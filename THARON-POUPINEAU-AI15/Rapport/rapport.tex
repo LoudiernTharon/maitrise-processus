@@ -1,0 +1,261 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+
+\geometry{margin=2.5cm}
+
+% Configuration pour le code
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=2,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)},
+    xleftmargin=2em,
+    framexleftmargin=1.5em
+}
+
+\title{\textbf{Devoir 2 SR01/AI15} \\ Maîtrise des Processus}
+\author{THARON - POUPINEAU}
+\date{Décembre 2025}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Ce rapport présente les solutions aux trois exercices du devoir 2 portant sur la maîtrise des processus sous Linux. Les concepts abordés incluent :
+\begin{itemize}
+    \item La création de processus avec \texttt{fork()}
+    \item Les processus zombies
+    \item La communication inter-processus par fichiers
+    \item La synchronisation par signaux
+    \item Le parallélisme et la division de tâches
+\end{itemize}
+
+\section{Exercice 1 : Analyse de fork() et processus zombie}
+
+\subsection{Question 1 : Nombre de processus créés}
+
+\textbf{Commande :} \texttt{fork() \&\& ( fork() || fork() );}
+
+\textbf{Analyse :}
+
+Rappelons que :
+\begin{itemize}
+    \item \texttt{fork()} retourne 0 dans le fils (faux en C) et le PID du fils dans le père (vrai)
+    \item L'opérateur \texttt{\&\&} s'évalue en court-circuit : si le premier terme est faux, le second n'est pas évalué
+    \item L'opérateur \texttt{||} s'évalue aussi en court-circuit : si le premier terme est vrai, le second n'est pas évalué
+\end{itemize}
+
+\textbf{Décomposition :}
+
+\begin{enumerate}
+    \item \textbf{Premier fork() :} Crée 1 processus (P1)
+    \begin{itemize}
+        \item \textbf{Père (processus initial P0) :} fork() retourne PID $>$ 0 (vrai), donc évalue la partie droite du \&\&
+        \item \textbf{Fils P1 :} fork() retourne 0 (faux), donc n'évalue PAS la partie droite du \&\& $\rightarrow$ s'arrête ici
+    \end{itemize}
+    
+    \item \textbf{Dans P0 uniquement :} évaluation de \texttt{(fork() || fork())}
+    \begin{itemize}
+        \item \textbf{Deuxième fork() :} Crée 1 processus (P2)
+        \begin{itemize}
+            \item \textbf{P0 (père) :} fork() retourne PID $>$ 0 (vrai), donc n'évalue PAS le deuxième fork() du || $\rightarrow$ s'arrête
+            \item \textbf{P2 (fils) :} fork() retourne 0 (faux), donc évalue le deuxième fork() du ||
+        \end{itemize}
+        
+        \item \textbf{Troisième fork() (dans P2 uniquement) :} Crée 1 processus (P3)
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Réponse :} \textbf{3 processus} sont créés (P1, P2, P3) en plus du processus initial.
+
+\subsection{Question 2 : Arbre généalogique}
+
+\begin{center}
+\begin{tikzpicture}[
+  level distance=1.5cm,
+  level 1/.style={sibling distance=4cm},
+  level 2/.style={sibling distance=3cm},
+  every node/.style={circle, draw, minimum size=1cm}
+]
+\node {P0}
+    child {node {P1}}
+    child {node {P2}
+        child {node {P3}}
+    };
+\end{tikzpicture}
+\end{center}
+
+\textbf{Légende :}
+\begin{itemize}
+    \item P0 : Processus initial
+    \item P1 : Créé par le 1er fork() (fils de P0, n'exécute rien après)
+    \item P2 : Créé par le 2ème fork() (fils de P0)
+    \item P3 : Créé par le 3ème fork() (fils de P2)
+\end{itemize}
+
+\subsection{Question 3 : Processus zombie}
+
+Un processus zombie est un processus qui a terminé son exécution mais dont l'entrée dans la table des processus n'a pas encore été libérée par son père. Cela se produit lorsque :
+\begin{itemize}
+    \item Le processus fils termine son exécution
+    \item Le père n'a pas encore appelé \texttt{wait()} pour récupérer son code de sortie
+\end{itemize}
+
+\textbf{Code implémenté :} voir \texttt{zombie.c}
+
+\textbf{Principe :}
+\begin{enumerate}
+    \item Le processus père se met en sommeil pendant 60 secondes
+    \item Le processus fils affiche un message et termine immédiatement
+    \item Pendant que le père dort, le fils devient un zombie (état Z visible avec \texttt{ps})
+    \item Quand le père se réveille et appelle \texttt{wait()}, le zombie disparaît
+\end{enumerate}
+
+\section{Exercice 2 : Communication inter-processus}
+
+\subsection{Questions 1 à 4 : Communication par fichiers}
+
+Les fonctions \texttt{ecrire\_fils()} et \texttt{lire\_pere()} permettent une communication simple :
+
+\begin{itemize}
+    \item \textbf{ecrire\_fils(int nb, char* name)} : Ouvre le fichier, écrit l'entier, ferme le fichier
+    \item \textbf{lire\_pere(int* nb, char* name)} : Ouvre le fichier, lit l'entier, ferme et supprime le fichier
+\end{itemize}
+
+\textbf{Code implémenté :} voir \texttt{pipe-ex-2.c}
+
+\subsection{Question 5 : Synchronisation par signaux}
+
+Pour synchroniser deux fils et un père avec des signaux :
+
+\textbf{Scénario :}
+\begin{enumerate}
+    \item Fils2 écrit nb2 dans fichier2
+    \item Fils2 envoie un signal à Fils1
+    \item Fils1 écrit nb1 dans fichier1
+    \item Les deux fils envoient des signaux au père
+    \item Le père lit les deux fichiers après avoir reçu les signaux
+\end{enumerate}
+
+\textbf{Signaux utilisés :}
+\begin{itemize}
+    \item \texttt{SIGUSR1} : Pour signaler que Fils1 a terminé
+    \item \texttt{SIGUSR2} : Pour signaler que Fils2 a terminé
+\end{itemize}
+
+\textbf{Code implémenté :} voir \texttt{signaux-ex-2.c}
+
+\section{Exercice 3 : Recherche parallèle du maximum}
+
+\subsection{Principe}
+
+L'algorithme divise le tableau récursivement :
+\begin{enumerate}
+    \item Si la taille du sous-tableau $\leq$ SEUIL : recherche séquentielle
+    \item Sinon :
+    \begin{itemize}
+        \item Créer 2 fils
+        \item Fils1 cherche le max dans la 1ère moitié
+        \item Fils2 cherche le max dans la 2ème moitié
+        \item Le père récupère les résultats et retourne le maximum
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Fonctions implémentées}
+
+\textbf{1. maxi(int i, int j) :} Retourne le maximum de deux entiers
+
+\textbf{2. max\_seq(int* tab, int debut, int fin) :} Recherche séquentielle du maximum
+
+\textbf{3. max\_parallele(int* tab, int debut, int fin, int niveau) :} Recherche parallèle récursive
+
+\subsection{Complexité et performances}
+
+\textbf{Complexité séquentielle :} O(n)
+
+\textbf{Complexité parallèle :} O(n/p) où p est le nombre de processeurs
+
+\textbf{Avantages :}
+\begin{itemize}
+    \item Division du travail entre plusieurs processus
+    \item Exploitation du parallélisme matériel
+    \item Meilleure utilisation des ressources CPU
+\end{itemize}
+
+\textbf{Inconvénients :}
+\begin{itemize}
+    \item Surcoût de création de processus
+    \item Communication inter-processus (fichiers)
+    \item Efficace uniquement pour de grands tableaux
+\end{itemize}
+
+\textbf{Code implémenté :} voir \texttt{max-parallele-ex-3.c}
+
+\section{Compilation et exécution}
+
+\subsection{Compilation}
+
+Un Makefile est fourni pour compiler tous les programmes :
+
+\begin{lstlisting}[language=bash, frame=none, numbers=none]
+make all
+\end{lstlisting}
+
+Ou individuellement :
+\begin{lstlisting}[language=bash, frame=none, numbers=none]
+make zombie
+make pipe-ex-2
+make signaux-ex-2
+make max-parallele
+\end{lstlisting}
+
+\subsection{Exécution}
+
+\begin{lstlisting}[language=bash, frame=none, numbers=none]
+./zombie
+./pipe-ex-2
+./signaux-ex-2
+./max-parallele-ex-3
+\end{lstlisting}
+
+\section{Conclusion}
+
+Ce devoir a permis d'explorer les mécanismes fondamentaux de gestion des processus sous Linux :
+
+\begin{itemize}
+    \item La création et la gestion du cycle de vie des processus
+    \item Les différents modes de communication inter-processus
+    \item La synchronisation par signaux
+    \item Le parallélisme pour améliorer les performances
+\end{itemize}
+
+Les solutions proposées privilégient la \textbf{simplicité} et l'\textbf{efficacité}, en réutilisant les fonctions développées et en appliquant les concepts de manière directe et claire.
+
+\end{document}

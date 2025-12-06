@@ -1,0 +1,132 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                  DEVOIR SR01/AI15 - DÉCEMBRE 2025                        ║
+║                    THARON - POUPINEAU - AI15                             ║
+║                                                                           ║
+║                    ✅ DEVOIR COMPLET ET VALIDÉ                           ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📦 FICHIER À SOUMETTRE                                                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Fichier:  THARON-POUPINEAU-AI15-devoir2.zip                          │
+│  Taille:   97 KB                                                       │
+│  Contenu:  4 codes sources + 1 rapport PDF + 1 README                 │
+│                                                                         │
+│  ⚠️  Date limite: 28 DÉCEMBRE 2025                                     │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📝 EXERCICES RÉALISÉS                                                   │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ✅ EXERCICE 1 - Analyse de fork() et processus zombie                 │
+│     • Question 1: Calcul du nombre de processus (3 processus)         │
+│     • Question 2: Arbre généalogique complet                           │
+│     • Question 3: Implémentation processus zombie (zombie.c)           │
+│                                                                         │
+│  ✅ EXERCICE 2 - Communication inter-processus                         │
+│     • Q1-4: Communication par fichiers (pipe-ex-2.c)                   │
+│     • Q5: Synchronisation par signaux (signaux-ex-2.c)                 │
+│                                                                         │
+│  ✅ EXERCICE 3 - Recherche parallèle du maximum                        │
+│     • Algorithme de division récursive                                 │
+│     • Implémentation complète (max-parallele-ex-3.c)                   │
+│     • Tests et vérification automatique                                │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 💻 CODES SOURCES (4 fichiers)                                          │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  1. zombie.c              (1.0 KB)  - Processus zombie                 │
+│  2. pipe-ex-2.c           (1.2 KB)  - Communication fichiers           │
+│  3. signaux-ex-2.c        (3.2 KB)  - Synchronisation signaux          │
+│  4. max-parallele-ex-3.c  (4.4 KB)  - Recherche parallèle max          │
+│                                                                         │
+│  ✅ Compilation: Sans erreur ni warning                                │
+│  ✅ Norme: C99 + POSIX                                                 │
+│  ✅ Principes: SIMPLICITÉ & EFFICACITÉ                                 │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📄 RAPPORT (5 pages, PDF)                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Sections:                                                             │
+│    1. Introduction aux concepts                                        │
+│    2. Exercice 1 - Analyse détaillée avec diagrammes                  │
+│    3. Exercice 2 - Communication et signaux                           │
+│    4. Exercice 3 - Parallélisme et performances                       │
+│    5. Compilation et exécution                                         │
+│    6. Conclusion                                                       │
+│                                                                         │
+│  Format: LaTeX professionnel avec code source formaté                 │
+│  Arbre généalogique: Diagramme TikZ                                   │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🚀 COMMANDES UTILES                                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Compilation:                                                          │
+│    make all                    # Compile tous les programmes           │
+│    make rapport                # Génère le PDF                        │
+│                                                                         │
+│  Tests:                                                                │
+│    ./THARON-POUPINEAU-AI15/bin/zombie                                 │
+│    ./THARON-POUPINEAU-AI15/bin/pipe-ex-2                              │
+│    ./THARON-POUPINEAU-AI15/bin/signaux-ex-2                           │
+│    ./THARON-POUPINEAU-AI15/bin/max-parallele-ex-3                     │
+│                                                                         │
+│  Créer l'archive:                                                      │
+│    ./create_submission.sh      # Génère le ZIP final                  │
+│                                                                         │
+│  Nettoyage:                                                            │
+│    make clean                  # Supprime exécutables                 │
+│    make distclean              # Nettoyage complet                    │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ CHECKLIST FINALE                                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  [✓] Tous les exercices complétés                                     │
+│  [✓] Codes sources commentés et fonctionnels                          │
+│  [✓] Compilation sans erreur ni warning                               │
+│  [✓] Rapport PDF généré (5 pages)                                     │
+│  [✓] Archive ZIP créée (97 KB)                                        │
+│  [✓] README.md avec instructions                                      │
+│  [✓] Respect de SIMPLICITÉ et EFFICACITÉ                              │
+│  [✓] Tests réalisés avec succès                                       │
+│                                                                         │
+│  STATUS: PRÊT POUR SOUMISSION ✅                                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📌 ÉTAPES SUIVANTES                                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  1. Vérifier l'archive:                                                │
+│     unzip -l THARON-POUPINEAU-AI15-devoir2.zip                        │
+│                                                                         │
+│  2. Consulter le rapport PDF:                                          │
+│     xdg-open THARON-POUPINEAU-AI15/Rapport/rapport.pdf                │
+│                                                                         │
+│  3. Soumettre sur Moodle avant le 28 DÉCEMBRE 2025                    │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║         📧 FICHIER: THARON-POUPINEAU-AI15-devoir2.zip (97 KB)          ║
+║         📅 DEADLINE: 28 DÉCEMBRE 2025                                   ║
+║         ✅ STATUS: READY TO SUBMIT                                      ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝

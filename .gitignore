@@ -1,0 +1,11 @@
+# Les fichiers LaTeX temporaires
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+
+# Exécutables générés
+THARON-POUPINEAU-AI15/bin/*
+
